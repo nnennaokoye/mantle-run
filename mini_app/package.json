@@ -1,0 +1,44 @@
+{
+  "name": "mini_app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@Mantle/abis": "^14.0.1",
+    "@farcaster/miniapp-sdk": "^0.2.0",
+    "@farcaster/miniapp-wagmi-connector": "^1.1.0",
+    "@tanstack/react-query": "^5.67.2",
+    "clsx": "^2.0.0",
+    "ethers": "^5.7.2",
+    "framer-motion": "^12.4.10",
+    "lucide-react": "^0.400.0",
+    "nes.css": "^2.2.1",
+    "next": "^15.5.9",
+    "phaser": "^3.80.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.5.2",
+    "tailwind-merge": "^2.2.0",
+    "thirdweb": "^5.112.4",
+    "viem": "^2.39.3",
+    "wagmi": "^2.12.0",
+    "zustand": "^4.4.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "eslint": "^9",
+    "eslint-config-next": "^15.5.9",
+    "pino-pretty": "^13.1.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
