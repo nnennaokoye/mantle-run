@@ -24,7 +24,36 @@ import { CONTRACTS } from '@/config/contracts';
 import { RUNNER_BADGE_ABI, NFT_MARKETPLACE_ABI } from '@/config/abis';
 import { useGameStore } from '@/store/gameStore';
 import { isMiniPayAvailable, checkMNTBalance } from '@/utils/minipay';
-import { stableTokenABI } from '@Mantle/abis';
+// Minimal ERC20 ABI used for allowance/approve/balanceOf
+const ERC20_ABI = [
+  {
+    "constant": true,
+    "inputs": [
+      { "name": "owner", "type": "address" },
+      { "name": "spender", "type": "address" }
+    ],
+    "name": "allowance",
+    "outputs": [{ "name": "", "type": "uint256" }],
+    "type": "function",
+  },
+  {
+    "constant": false,
+    "inputs": [
+      { "name": "spender", "type": "address" },
+      { "name": "value", "type": "uint256" }
+    ],
+    "name": "approve",
+    "outputs": [{ "name": "", "type": "bool" }],
+    "type": "function",
+  },
+  {
+    "constant": true,
+    "inputs": [{ "name": "account", "type": "address" }],
+    "name": "balanceOf",
+    "outputs": [{ "name": "", "type": "uint256" }],
+    "type": "function",
+  },
+];
 
 const MantleMainnet = defineChain({
   id: 5003,
@@ -114,7 +143,7 @@ export function NFTCard({ tokenId, badgeName, badgeImage, ownerAddress, isOwnedB
       client,
       chain: MantleMainnet,
       address: CONTRACTS.MNT_TOKEN,
-      abi: stableTokenABI,
+      abi: ERC20_ABI,
     });
   };
 

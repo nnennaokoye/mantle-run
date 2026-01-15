@@ -3,6 +3,17 @@
  * Detects MiniPay wallet and provides utilities for MiniPay-specific features
  */
 
+// Minimal ERC20 ABI used for balanceOf
+const ERC20_ABI = [
+  {
+    constant: true,
+    inputs: [{ name: "account", type: "address" }],
+    name: "balanceOf",
+    outputs: [{ name: "", type: "uint256" }],
+    type: "function",
+  },
+];
+
 // Check if MiniPay wallet is available
 export function isMiniPayAvailable(): boolean {
   if (typeof window === 'undefined') return false;
@@ -45,32 +56,40 @@ export async function checkMNTBalance(
   isTestnet: boolean = false
 ): Promise<string> {
   try {
-    const { createPublicClient, http, getContract, formatEther } = await import("viem");
-    const { Mantle, MantleSepolia } = await import("viem/chains");
-    const { stableTokenABI } = await import("@Mantle/abis");
+    const { createPublicClient, http, formatEther, defineChain } = await import("viem");
 
     // MNT addresses
     const STABLE_TOKEN_ADDRESS_TESTNET = "0xdE9e4C3ce781b4bA68120d6261cbad65ce0aB00b"; // Mantle Sepolia
     const STABLE_TOKEN_ADDRESS_MAINNET = "0x765DE816845861e75A25fCA122bb6898B8B1282a"; // Mantle Mainnet
 
+    const Mantle = defineChain({
+      id: 5000,
+      name: 'Mantle',
+      nativeCurrency: { name: 'Mantle', symbol: 'MNT', decimals: 18 },
+      rpcUrls: { default: { http: ['https://rpc.mantle.xyz'] } },
+    });
+    const MantleSepolia = defineChain({
+      id: 5003,
+      name: 'Mantle Sepolia',
+      nativeCurrency: { name: 'Mantle', symbol: 'MNT', decimals: 18 },
+      rpcUrls: { default: { http: ['https://rpc.sepolia.mantle.xyz'] } },
+    });
+
     const publicClient = createPublicClient({
       chain: isTestnet ? MantleSepolia : Mantle,
-      transport: http(),
+      transport: http((isTestnet ? MantleSepolia : Mantle).rpcUrls.default.http[0]),
     });
 
     const stableTokenAddress = isTestnet 
       ? STABLE_TOKEN_ADDRESS_TESTNET 
       : STABLE_TOKEN_ADDRESS_MAINNET;
 
-    const StableTokenContract = getContract({
-      abi: stableTokenABI,
+    const balanceInBigNumber = await publicClient.readContract({
+      abi: ERC20_ABI,
       address: stableTokenAddress as `0x${string}`,
-      client: publicClient,
+      functionName: 'balanceOf',
+      args: [address as `0x${string}`],
     });
-
-    const balanceInBigNumber = await StableTokenContract.read.balanceOf([
-      address as `0x${string}`,
-    ]);
 
     const balanceInEthers = formatEther(balanceInBigNumber);
 
